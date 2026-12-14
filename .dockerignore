@@ -1,0 +1,5 @@
+*
+!agentlab/
+!fixtures/
+!tests/
+**/__pycache__/

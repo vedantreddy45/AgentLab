@@ -15,3 +15,13 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
       - run: python -m agentlab
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: ruff check agentlab tests && ruff format --check agentlab tests
+      - run: python -m agentlab --check stable && python -m agentlab --check status
+      - run: python -m agentlab --benchmark
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refund-audit-${{ matrix.python }}
+          path: reports/

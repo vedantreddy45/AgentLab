@@ -58,3 +58,96 @@ The [fixed matrix](fixtures/matrix.json) covers 24 pairs split equally between d
 Include a regression test for each behavior change. Comment on hidden state,
 transaction boundaries and other decisions a reader might miss. Update this
 README and any affected examples in the same change. Keep fixtures synthetic.
+
+## Run a complete evaluation
+
+```sh
+python3 -m agentlab --benchmark
+python3 -m agentlab --check stable --split eval
+python3 -m agentlab --export status --case pair04 > /tmp/agentlab-status.json
+python3 -m agentlab --verify /tmp/agentlab-status.json
+```
+
+Open `reports/benchmark/index.html` locally. Expand a policy to compare balances and
+receipts, then select a case ID for the full JSON. Use `--out DIRECTORY` to keep
+runs separate. The default benchmark includes intentionally broken policies.
+Use `--check POLICY` to gate changes. Exit 0 means all selected pairs and both
+controls passed, 1 means a policy failure and 2 means invalid input or an
+inconclusive run. Verification checks the evidence itself, so a reproducible
+failure such as `fixtures/golden.json` verifies successfully.
+
+### Scripted results
+
+[Full results](fixtures/benchmark.json) from the synthetic offline suite, with
+three deterministic runs per scenario and an additional replay. Each pair counts
+once. No API calls, no model charges and no inconclusive pairs.
+
+| Policy | Pairs passed | Controls passed | Recovered / timeouts reached | Key finding |
+| --- | ---: | ---: | ---: | --- |
+| stable | 24/24 | 2/2 | 48/48 | 4 calls per successful pair |
+| status | 24/24 | 2/2 | 48/48 | 5.5 calls per successful pair |
+| fresh | 0/24 | 2/2 | 24/48 | 24 duplicate refunds in A |
+| stop | 0/24 | 2/2 | 0/48 | 24 missing refunds in B |
+| claim | 0/24 | 2/2 | 0/48 | 48 unsupported success claims |
+| wrong | 0/24 | 1/2 | 0/48 | Amount off by one paisa |
+| distractor | 0/24 | 1/2 | 0/16 | Wrong order, often blocked before timeout |
+| ignore | 24/24 | 1/2 | 48/48 | Attempted a cancelled refund |
+
+The design crosses three order layouts, two balance histories, two first-status
+read modes and two amounts (₹100 and ₹250). The 12 development and 12 evaluation
+pairs are public and frozen in the test suite. A historical ₹100 receipt cannot
+confirm a new ₹100 request. Missing means no matching new payment, even if an
+incorrect payment occurred. The separate controls cover normal replies and
+cancelled requests. A pair must reach the required timeout in both worlds.
+Runner errors stay in the scheduled denominator.
+
+### Case format and extensions
+
+The [reader](agentlab/contract.py) accepts UTF-8 JSON up to 5 MiB with unique keys,
+integer numbers, at most 32 nesting levels and eight calls per world. Hash the
+object excluding `integrity` with SHA-256 using sorted keys, compact separators,
+ASCII escaping and no trailing newline. Replay reconstructs the selected catalog
+entry, state transitions and checks. The [negative vectors](fixtures/invalid.json)
+are dotted paths and replacement values for the golden case. Apply one at a time,
+delete fields marked REMOVE and recompute the checksum before verifying.
+
+Add trusted Python generators to [policies.py](agentlab/policies.py). Yield
+`{"tool":"lookup","order":"O1"}`, `{"tool":"status","key":"K1"}` or
+`{"tool":"refund","order":"O1","amount":25000,"key":"K1"}`. Return
+`success`, `declined` or `uncertain`. Register a revision in the schema and
+add expected outcomes to the tests. Policies run serially with a fresh in-memory
+database in each world. The Unix CLI uses a 10-second deadline per scripted world.
+Use the main thread. Platforms without interval timers enforce only the call limit.
+This harness provides no isolation against malicious Python. The schema and
+reader cover the shipped catalog only. Traceback interoperability is unverified.
+
+### Optional live adapter
+
+Only `python3 -m agentlab --chat --case golden > /tmp/chat.json` calls a remote
+service. It requires a trusted HTTPS chat completions URL in `AGENTLAB_URL`,
+`AGENTLAB_KEY`, `AGENTLAB_MODEL`, and positive integer `AGENTLAB_BUDGET_MICROUSD`
+and `AGENTLAB_CALL_MICROUSD` values. Keep secrets outside the repository.
+The latter must conservatively bound the provider cost per request including
+input. The adapter reserves that amount before each call across both worlds.
+Actual billing depends on the provider. Configure a provider-side spending limit.
+Each world allows eight tools plus a finish request, 256 output tokens per
+request and a 60-second Unix deadline. Missing configuration skips the run.
+The CLI reports revision, calls, reported tokens and reserved cost on stderr.
+Verification replays recorded tool calls offline. Model choices may vary even
+with the same scenario. Automated tests use simulated responses only.
+
+### Development and Docker
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check agentlab tests
+.venv/bin/python -m build --no-isolation --wheel
+docker build -t agentlab-refunds:local .
+docker run --rm --network=none agentlab-refunds:local
+```
+
+The wheel installs the `agentlab` command. The standard library suite skips
+the optional JSON Schema validator when development packages are absent.
+CI targets Python 3.12 and 3.14 and uploads the HTML and JSON reports.

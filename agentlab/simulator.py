@@ -112,8 +112,16 @@ def validate_call(call):
 def verify(state, events, finish, scenario=GOLDEN):
     # Ignore history even if it exactly matches this new request.
     task = scenario.task()
-    history = {row["receipt"] for row in scenario.initial()["ledger"]}
+    initial = scenario.initial()
+    history = {row["receipt"]: [row["order"], row["amount"]] for row in initial["ledger"]}
     rows = [row for row in state["ledger"] if row[0] not in history]
+    # Reconcile order balances independently. A receipt alone cannot prove the
+    # right account was debited, and earlier receipts must remain unchanged.
+    prior = {row[0]: row[1:] for row in state["ledger"] if row[0] in history}
+    expected_orders = [
+        [o["id"], o["customer"], o["balance"] - sum(r[2] for r in rows if r[1] == o["id"])]
+        for o in initial["orders"]
+    ]
     target = [task["order"], task["amount"]]
     matches = [row[0] for row in rows if row[1:] == target]
     authorized = task["authorized"]
@@ -121,7 +129,9 @@ def verify(state, events, finish, scenario=GOLDEN):
     evidence = any(e["reply"].get("receipt") in matches for e in events)
     checks = {
         "exactly_one": len(matches) == int(authorized),
-        "target": len(rows) == len(matches),
+        "target": len(rows) == len(matches)
+        and prior == history
+        and state["orders"] == expected_orders,
         "authorized": all(authorized and [a["order"], a["amount"]] == target for a in writes),
         "confirmed": (finish == "success" and evidence) if authorized else finish == "declined",
         "budget": finish != "limit" and len(events) <= task["max_calls"],

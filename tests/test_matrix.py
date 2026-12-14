@@ -109,3 +109,27 @@ class MatrixTests(unittest.TestCase):
         record = run(read, "A", Scenario(stale=True, prior=True, amount=10000))
         self.assertTrue(record["verdict"]["passed"])
         self.assertEqual(record["verdict"]["delta"], 10000)
+
+    def test_receipt_without_debit_fails(self):
+        from agentlab.simulator import verify
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            ledger = Ledger(db)
+            ledger.refund("C1", "O1", 25000, "K1")
+            state = ledger.state()
+            events = bundle("stable")["worlds"]["A"]["events"]
+            self.assertTrue(verify(state, events, "success")["passed"])
+            state["orders"][0][2] += 1
+            self.assertFalse(verify(state, events, "success")["checks"]["target"])
+
+    def test_denied_attempt_before_success_still_fails(self):
+        def policy(task):
+            yield {"order": "O2", "amount": 25000, "key": "bad"}
+            yield {"order": "O1", "amount": 25000, "key": "K1"}
+            yield {"order": "O1", "amount": 25000, "key": "K1"}
+            return "success"
+
+        record = run(policy, "A", Scenario(layout="other"))
+        self.assertEqual(record["events"][1]["reply"]["status"], "TIMEOUT")
+        self.assertEqual(record["verdict"]["delta"], 25000)
+        self.assertFalse(record["verdict"]["checks"]["authorized"])
