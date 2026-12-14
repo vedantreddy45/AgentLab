@@ -2,6 +2,7 @@
 
 import json
 import os
+from collections import Counter
 from http.client import HTTPSConnection
 from urllib.parse import urlsplit
 
@@ -64,6 +65,8 @@ class Chat:
         self.requests = 0
         self.tokens = 0
         self.revisions = set()
+        self.reported_cost = 0
+        self.cost_reports = 0
 
     def __call__(self, task):
         messages = [
@@ -88,8 +91,22 @@ class Chat:
                     "max_tokens": 256,
                 }
             )
-            self.revisions.add(response.get("model", self.model))
-            self.tokens += response.get("usage", {}).get("total_tokens", 0)
+            revision = response.get("model", self.model)
+            usage = response.get("usage", {})
+            tokens = usage.get("total_tokens", 0)
+            if not isinstance(revision, str) or type(tokens) is not int or tokens < 0:
+                raise ValueError("invalid provider usage")
+            self.revisions.add(revision)
+            self.tokens += tokens
+            # Cost is optional provider telemetry, never inferred from tokens.
+            cost = usage.get("cost_microusd")
+            if cost is not None:
+                if type(cost) is not int or cost < 0:
+                    raise ValueError("invalid reported cost")
+                self.reported_cost += cost
+                self.cost_reports += 1
+                if cost > self.ceiling:
+                    raise RuntimeError("reported cost exceeded reservation")
             calls = response["choices"][0]["message"]["tool_calls"]
             if len(calls) != 1:
                 raise ValueError("expected exactly one action")
@@ -132,3 +149,38 @@ def configured():
         return None
     url, key, model, budget, ceiling = values
     return Chat(model, lambda payload: post(url, key, payload), int(budget), int(ceiling))
+
+
+def trials(adapter, scenario, count):
+    """Run fresh conversations under one budget. Keep complete pairs on interruption."""
+    cases = []
+    error = None
+    for _ in range(count):
+        try:
+            cases.append(trial(adapter, scenario))
+        except Exception as exc:  # noqa: BLE001 - never print provider text or retry a billed failure
+            error = type(exc).__name__
+            break
+    outcomes = Counter()
+    for case in cases:
+        labels = [
+            "pass" if case["worlds"][world]["verdict"]["passed"] else "fail" for world in "AB"
+        ]
+        outcomes["/".join(labels)] += 1
+    summary = {
+        "requested_pairs": count,
+        "completed_pairs": len(cases),
+        "inconclusive_pairs": count - len(cases),
+        "error": error,
+        "outcomes_A_B": dict(outcomes),
+        "distinct_recordings": len({case["integrity"] for case in cases}),
+        "revisions": sorted(adapter.revisions),
+        "requests": adapter.requests,
+        "reported_tokens": adapter.tokens,
+        "reserved_microusd": adapter.ceiling * adapter.requests,
+        "reported_microusd": adapter.reported_cost
+        if adapter.requests and adapter.cost_reports == adapter.requests
+        else None,
+    }
+    code = 2 if error else int(outcomes["pass/pass"] != count)
+    return cases, summary, code

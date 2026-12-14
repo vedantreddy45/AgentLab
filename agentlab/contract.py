@@ -17,7 +17,8 @@ def invalid_number(value):
     raise ValueError("only integer numbers are supported")
 
 
-def read_case(raw: bytes):
+def read_recording(raw: bytes):
+    """Reconstruct the supplied calls without executing the named policy."""
     if len(raw) > 5 * 1024 * 1024:
         raise ValueError("case exceeds 5 MiB")
     try:
@@ -53,19 +54,28 @@ def read_case(raw: bytes):
     if not isinstance(revision, dict) or type(revision.get("policy")) is not str:
         raise ValueError("missing policy revision")
     policy = revision["policy"]
-    if policy == "chat-1":
-        # Reissue recorded calls locally. Never contact a provider during verification.
-        try:
-            worlds = {w: run(recorded(case["worlds"][w]), w, scenario) for w in "AB"}
-        except (KeyError, TypeError, IndexError) as exc:
-            raise ValueError("malformed recording") from exc
-        expected = assemble(scenario, policy, worlds)
-    elif policy.endswith("-1") and policy[:-2] in POLICIES:
-        expected = bundle(policy[:-2], scenario)
-    else:
+    if policy != "chat-1" and not (policy.endswith("-1") and policy[:-2] in POLICIES):
         raise ValueError("unsupported policy revision")
+    # Only recorded arguments reach the gateway. Neither a model nor a script
+    # is selected by the file when validating evidence for an external runner.
+    try:
+        worlds = {w: run(recorded(case["worlds"][w]), w, scenario) for w in "AB"}
+    except (KeyError, TypeError, IndexError) as exc:
+        raise ValueError("malformed recording") from exc
+    expected = assemble(scenario, policy, worlds)
     if canonical(case) != canonical(expected):
         raise ValueError("case differs from replay")
+    return case
+
+
+def read_case(raw: bytes):
+    """Additionally check that a named built-in script regenerates this recording."""
+    case = read_recording(raw)
+    policy = case["revisions"]["policy"]
+    if policy != "chat-1":
+        expected = bundle(policy[:-2], SCENARIOS[case["case_id"]])
+        if canonical(case) != canonical(expected):
+            raise ValueError("recording differs from scripted policy")
     return case
 
 
