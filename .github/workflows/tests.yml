@@ -17,7 +17,7 @@ jobs:
       - run: python -m agentlab
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
-      - run: ruff check agentlab tests && ruff format --check agentlab tests
+      - run: ruff check agentlab tests examples && ruff format --check agentlab tests examples
       - run: python -m agentlab --check stable && python -m agentlab --check status
       - run: python -m agentlab --benchmark
       - run: bash tests/smoke_wheel.sh

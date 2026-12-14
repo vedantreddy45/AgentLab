@@ -23,6 +23,10 @@ with tarfile.open(next(Path(".").glob("*.tar.gz"))) as archive:
     for path in ("fixtures/golden.json","fixtures/case-v1.schema.json","tests/test_contract.py"):
         assert path in names, path
 PYCODE
+# Run the documented examples and link checks from the built source archive.
+mkdir source
+tar -xzf ./*.tar.gz --strip-components=1 -C source
+(cd source && "$scratch/env/bin/python" -m unittest tests.test_guides)
 env/bin/agentlab-refunds --verify "$root/fixtures/golden.json"
 env/bin/agentlab --replay "$root/fixtures/golden.json" --policy stable > stable.json
 env/bin/agentlab --verify stable.json

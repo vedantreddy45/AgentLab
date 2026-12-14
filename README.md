@@ -4,6 +4,11 @@ Can a support agent recover from a timeout without refunding a customer twice?
 AgentLab runs the same synthetic ₹250 refund against two fresh SQLite databases.
 The agent sees `TIMEOUT` in both. In A the payment went through. In B it never arrived.
 
+[Five-minute walkthrough](docs/getting-started.md) · [Runnable examples](examples/README.md) · [Benchmark methodology](docs/benchmarks.md) · [Changelog](CHANGELOG.md)
+
+**Pre-release.** Licensing is deferred until release. To run the demo,
+clone this repository. Use a dedicated environment if installing the wheel.
+
 ## Run locally
 
 Use Python 3.12+ with SQLite. No packages, accounts, API keys or network access are required.
@@ -49,15 +54,19 @@ the original receipt and key in the same transaction. With an identical payload,
 K1 retrieves that receipt without a second write. A correct balance alone can
 still hide an unsupported claim of success.
 
+## Guides
+
+| Goal | Guide |
+| --- | --- |
+| Understand the simulator | [Architecture](docs/architecture.md) and [fault injection](docs/fault-injection.md) |
+| Try a new recovery strategy | [Writing agents](docs/writing-agents.md) |
+| Validate a saved run | [Evidence format and compatibility](docs/evidence-format.md) |
+| Check the source of the data | [Dependencies and sample provenance](docs/provenance.md) |
+| Report a problem or submit changes | [Security](SECURITY.md) and [contributing](CONTRIBUTING.md) |
+
 ## Evaluation cases
 
 The [fixed matrix](fixtures/matrix.json) covers 24 pairs split equally between development and evaluation, plus separate clean and denied controls. The [v1 schema](fixtures/case-v1.schema.json) defines the wire format. Replay verifies the journal and ledger against the local catalog. The checksum detects drift but cannot prove authorship. Run trusted policies only.
-
-## Contributing
-
-Include a regression test for each behavior change. Comment on hidden state,
-transaction boundaries and other decisions a reader might miss. Update this
-README and any affected examples in the same change. Keep fixtures synthetic.
 
 ## Run a complete evaluation
 
@@ -149,7 +158,7 @@ add expected outcomes to the tests. Policies run serially with a fresh in-memory
 database in each world. The Unix CLI uses a 10-second deadline per scripted world.
 Use the main thread. Platforms without interval timers enforce only the call limit.
 This harness provides no isolation against malicious Python. The schema and
-reader cover the shipped catalog only. Traceback interoperability is unverified.
+reader cover the shipped catalog only. External interoperability is unverified.
 
 ### Optional live adapter
 
@@ -180,7 +189,7 @@ Interrupted batches retain completed pairs and exit 2. Use 1–100 pairs.
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q
-.venv/bin/ruff check agentlab tests
+.venv/bin/ruff check agentlab tests examples
 .venv/bin/python -m build --no-isolation --wheel
 docker build -t agentlab-refunds:local .
 docker run --rm --network=none agentlab-refunds:local

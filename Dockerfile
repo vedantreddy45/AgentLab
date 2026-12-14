@@ -3,6 +3,9 @@ WORKDIR /app
 COPY agentlab ./agentlab
 COPY tests ./tests
 COPY fixtures ./fixtures
+COPY docs ./docs
+COPY examples ./examples
+COPY README.md SECURITY.md CONTRIBUTING.md CHANGELOG.md requirements-dev.txt ./
 ENV PYTHONDONTWRITEBYTECODE=1
 RUN mkdir reports && chown 65534:65534 reports
 USER 65534:65534

@@ -2,4 +2,11 @@
 !agentlab/
 !fixtures/
 !tests/
+!examples/
+!docs/
+!README.md
+!SECURITY.md
+!CONTRIBUTING.md
+!CHANGELOG.md
+!requirements-dev.txt
 **/__pycache__/
