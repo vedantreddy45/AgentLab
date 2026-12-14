@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -27,8 +28,30 @@ def demo():
             print(f"{name:7} {world}  ₹{verdict['delta'] / 100:6.2f}  {reason:30} {trace}")
 
 
+def print_first_failure(result):
+    """Keep CI output short while pointing to an exact failing ledger."""
+    for case in result["cases"] + result["controls"]:
+        for label, record in case["worlds"].items():
+            verdict = record["verdict"]
+            if not verdict["passed"]:
+                failed = ", ".join(k for k, ok in verdict["checks"].items() if not ok)
+                print(
+                    f"{case['case_id']} world {label} failed {failed} "
+                    f"(expected {case['oracle']['delta']} paise, observed {verdict['delta']})"
+                )
+                return
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    try:
+        return execute(argv)
+    except (sqlite3.Error, TimeoutError, RuntimeError) as exc:
+        print(f"INCONCLUSIVE · runner failure ({type(exc).__name__})", file=sys.stderr)
+        return 2
+
+
+def execute(argv):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--export", choices=POLICIES, help="print a JSON bundle")
     group.add_argument("--verify", type=Path, help="check integrity and replay a bundle")
@@ -72,7 +95,7 @@ def main(argv=None):
                 print(json.dumps(case, indent=2, sort_keys=True))
                 return int(not all(w["verdict"]["passed"] for w in case["worlds"].values()))
             case = read_case(raw)
-        except (OSError, ValueError, TimeoutError) as exc:
+        except (OSError, ValueError) as exc:
             print("Invalid evidence:", exc, file=sys.stderr)
             return 2
         print("Verified", case["case_id"], case["integrity"])
@@ -96,12 +119,20 @@ def main(argv=None):
             for name in ([args.check] if args.check else POLICIES)
         ]
         folder = args.out or Path("reports") / (args.check or "benchmark")
-        write_reports(results, folder)
+        try:
+            write_reports(results, folder)
+        except OSError as exc:
+            print(f"Cannot write report to {folder}: {exc.strerror}", file=sys.stderr)
+            return 2
         for result in results:
             s = result["summary"]
             print(
                 f"{result['policy']:12} {s['passed']}/{s['scheduled']} pairs · {s['controls_passed']}/2 controls · {s['inconclusive']} inconclusive pairs"
             )
+            for case_id, error in result["errors"].items():
+                print(f"{case_id} inconclusive ({error})", file=sys.stderr)
+            if args.check:
+                print_first_failure(result)
         print(folder / "index.html")
         if any(r["errors"] for r in results):
             return 2

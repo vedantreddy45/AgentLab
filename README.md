@@ -191,3 +191,16 @@ the optional JSON Schema validator when development packages are absent.
 CI targets Python 3.12 and 3.14. It installs the wheel in a new environment
 outside the source tree, checks replay and compares the installed benchmark to
 the saved results. Each job uploads its HTML and JSON reports.
+
+### Installation and diagnostics
+
+Use a dedicated virtual environment. This distribution is named `agentlab-refunds`
+and provides the `agentlab-refunds` and `agentlab` commands. Another project on
+[PyPI](https://pypi.org/project/agentlab/) uses the same import name. Install this
+checkout or its wheel in a fresh environment to avoid a conflict.
+
+Use full option names. A failing `--check` prints the first failing case, world,
+rules and amounts in paise. Report write errors and runner failures return 2.
+An altered recording may report a field such as `worlds.B.events.1.effect`.
+Array positions start at zero. On Unix, run in the main thread without an
+existing real-time alarm. AgentLab leaves active timers alone.

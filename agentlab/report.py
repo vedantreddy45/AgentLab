@@ -5,7 +5,7 @@ from html import escape
 
 from .contract import read_case
 from .scenarios import CONTROLS, MATRIX
-from .simulator import bundle, canonical
+from .simulator import POLICIES, bundle, canonical
 
 
 def summarize(cases, errors):
@@ -46,6 +46,8 @@ def summarize(cases, errors):
 
 
 def evaluate(name, split="all"):
+    if name not in POLICIES or split not in ("all", "dev", "eval"):
+        raise ValueError("unknown policy or evaluation split")
     cases, controls, errors = [], [], {}
     scenarios = [s for s in MATRIX if split in ("all", s.split)]
     for s in (*scenarios, *CONTROLS):

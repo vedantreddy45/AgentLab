@@ -33,7 +33,13 @@ SPECS = [tool_spec(k, v) for k, v in {**TOOLS, "finish": {"status"}}.items()]
 
 def post(endpoint, key, payload):
     url = urlsplit(endpoint)
-    if url.scheme != "https" or not url.hostname or url.username or url.query or url.fragment:
+    if (
+        url.scheme != "https"
+        or not url.hostname
+        or url.username is not None
+        or url.query
+        or url.fragment
+    ):
         raise ValueError("expected a trusted HTTPS endpoint without credentials or query")
     conn = HTTPSConnection(url.hostname, url.port, timeout=10)
     try:
@@ -55,9 +61,17 @@ def post(endpoint, key, payload):
 
 
 class Chat:
-    def __init__(self, model, request, budget, ceiling):
-        if not 0 < ceiling <= budget or not model:
+    def __init__(self, model, request, budget, ceiling, *, credential=None):
+        if (
+            type(ceiling) is not int
+            or type(budget) is not int
+            or not 0 < ceiling <= budget
+            or not isinstance(model, str)
+            or not model.strip()
+        ):
             raise ValueError("invalid chat configuration")
+        # Check only output-bound strings, after decoding nested JSON arguments.
+        self._credential = credential
         self.model = model
         self.request = request
         self.budget = budget
@@ -67,6 +81,10 @@ class Chat:
         self.revisions = set()
         self.reported_cost = 0
         self.cost_reports = 0
+
+    def _check_output(self, value):
+        if self._credential and isinstance(value, str) and self._credential in value:
+            raise ValueError("credential reflected in provider output")
 
     def __call__(self, task):
         messages = [
@@ -96,6 +114,7 @@ class Chat:
             tokens = usage.get("total_tokens", 0)
             if not isinstance(revision, str) or type(tokens) is not int or tokens < 0:
                 raise ValueError("invalid provider usage")
+            self._check_output(revision)
             self.revisions.add(revision)
             self.tokens += tokens
             # Cost is optional provider telemetry, never inferred from tokens.
@@ -111,6 +130,14 @@ class Chat:
             if len(calls) != 1:
                 raise ValueError("expected exactly one action")
             action = calls[0]
+            call_id = action.get("id")
+            if (
+                action.get("type") != "function"
+                or not isinstance(call_id, str)
+                or not call_id.strip()
+                or len(call_id) > 256
+            ):
+                raise ValueError("invalid tool call")
             function = action["function"]
             name = function["name"]
             args = json.loads(function["arguments"], object_pairs_hook=unique_object)
@@ -126,6 +153,8 @@ class Chat:
                 raise ValueError("invalid arguments")
             call = {"tool": name, **args}
             validate_call(call)
+            for value in args.values():
+                self._check_output(value)
             reply = yield call
             messages.extend(
                 [
@@ -148,11 +177,15 @@ def configured():
     if not all(values):
         return None
     url, key, model, budget, ceiling = values
-    return Chat(model, lambda payload: post(url, key, payload), int(budget), int(ceiling))
+    return Chat(
+        model, lambda payload: post(url, key, payload), int(budget), int(ceiling), credential=key
+    )
 
 
 def trials(adapter, scenario, count):
     """Run fresh conversations under one budget. Keep complete pairs on interruption."""
+    if type(count) is not int or not 1 <= count <= 100:
+        raise ValueError("expected 1 to 100 pairs")
     cases = []
     error = None
     for _ in range(count):

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import re
 import signal
 import sqlite3
@@ -144,6 +145,8 @@ def verify(state, events, finish, scenario=GOLDEN):
 @contextmanager
 def deadline(seconds):
     """Bound even a trusted generator that never yields on the Unix CLI thread."""
+    if type(seconds) not in (float, int) or seconds <= 0 or not math.isfinite(seconds):
+        raise ValueError("deadline must be a positive finite duration")
     if not hasattr(signal, "setitimer"):
         yield
         return
@@ -151,14 +154,17 @@ def deadline(seconds):
     def expire(*_):
         raise TimeoutError("trial deadline")
 
+    # SIGALRM belongs to the process. Suspending a caller's timer would
+    # silently extend its deadline, so fail before replacing its handler.
+    if signal.getitimer(signal.ITIMER_REAL)[0]:
+        raise RuntimeError("another real-time timer is active")
     old = signal.signal(signal.SIGALRM, expire)
-    timer = signal.setitimer(signal.ITIMER_REAL, seconds)
     try:
+        signal.setitimer(signal.ITIMER_REAL, seconds)
         yield
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, old)
-        signal.setitimer(signal.ITIMER_REAL, *timer)
 
 
 def run(policy, world, scenario=GOLDEN, seconds=10):

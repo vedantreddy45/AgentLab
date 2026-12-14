@@ -1,0 +1,4 @@
+include requirements-dev.txt Dockerfile .dockerignore
+recursive-include fixtures *.json
+recursive-include tests *.py *.sh
+global-exclude *.py[cod]

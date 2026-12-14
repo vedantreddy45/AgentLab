@@ -17,6 +17,32 @@ def invalid_number(value):
     raise ValueError("only integer numbers are supported")
 
 
+def difference(actual, expected, path=""):
+    """Report a trusted field path without echoing user-provided values or keys."""
+    if type(actual) is not type(expected):
+        return path
+    if isinstance(expected, dict):
+        for key in sorted(expected):
+            child = f"{path}.{key}" if path else key
+            if key not in actual:
+                return child
+            mismatch = difference(actual[key], expected[key], child)
+            if mismatch is not None:
+                return mismatch
+        if len(actual) != len(expected):
+            return path or "root"
+    elif isinstance(expected, list):
+        if len(actual) != len(expected):
+            return path
+        for i, (left, right) in enumerate(zip(actual, expected, strict=True)):
+            mismatch = difference(left, right, f"{path}.{i}")
+            if mismatch is not None:
+                return mismatch
+    elif actual != expected:
+        return path
+    return None
+
+
 def read_recording(raw: bytes):
     """Reconstruct the supplied calls without executing the named policy."""
     if len(raw) > 5 * 1024 * 1024:
@@ -63,8 +89,15 @@ def read_recording(raw: bytes):
     except (KeyError, TypeError, IndexError) as exc:
         raise ValueError("malformed recording") from exc
     expected = assemble(scenario, policy, worlds)
-    if canonical(case) != canonical(expected):
-        raise ValueError("case differs from replay")
+    # Ignore the derived checksum in diagnostics so the causal field comes first.
+    for field in expected:
+        if field == "integrity":
+            continue
+        mismatch = difference(case.get(field), expected[field], field)
+        if mismatch is not None:
+            raise ValueError(f"case differs from replay at {mismatch}")
+    if set(case) != set(expected):
+        raise ValueError("unexpected field at root")
     return case
 
 
