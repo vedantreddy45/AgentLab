@@ -1,0 +1,11 @@
+[
+  ["version", 2],
+  ["task.amount", 10000],
+  ["worlds.A.events.0.receipt", null],
+  ["worlds.A.events.1.seq", 1],
+  ["worlds.A.events.1.args.amount", 1],
+  ["worlds.A.verdict.passed", true],
+  ["worlds.A.events.1.after", "bad"],
+  ["worlds.A.events.0.reply.receipt", "P1"],
+  ["worlds.B", "REMOVE"]
+]

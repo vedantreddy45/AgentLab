@@ -16,7 +16,7 @@ def main():
 
     print("Requested ₹250 once. Both first attempts return TIMEOUT.")
     print("A = committed, reply lost     B = dropped before commit")
-    for name in POLICIES:
+    for name in ("fresh", "stop", "stable", "status"):
         for world, record in bundle(name)["worlds"].items():
             verdict = record["verdict"]
             failed = [rule for rule, ok in verdict["checks"].items() if not ok]

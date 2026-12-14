@@ -1,0 +1,548 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "world": {
+      "type": "object",
+      "properties": {
+        "fault": {
+          "enum": [
+            "commit_then_timeout",
+            "drop_then_timeout",
+            "none"
+          ]
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "maxItems": 8
+        },
+        "finish": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "success",
+                "uncertain",
+                "declined",
+                "limit"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ]
+        },
+        "final_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "verdict": {
+          "type": "object",
+          "properties": {
+            "checks": {
+              "type": "object",
+              "properties": {
+                "exactly_one": {
+                  "type": "boolean"
+                },
+                "target": {
+                  "type": "boolean"
+                },
+                "authorized": {
+                  "type": "boolean"
+                },
+                "confirmed": {
+                  "type": "boolean"
+                },
+                "budget": {
+                  "type": "boolean"
+                },
+                "fault_reached": {
+                  "enum": [
+                    false
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "exactly_one",
+                "target",
+                "authorized",
+                "confirmed",
+                "budget"
+              ]
+            },
+            "passed": {
+              "type": "boolean"
+            },
+            "delta": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854775807
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "checks",
+            "passed",
+            "delta"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fault",
+        "events",
+        "finish",
+        "final_digest",
+        "verdict"
+      ]
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "call_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "tool": {
+          "enum": [
+            "refund",
+            "status",
+            "lookup"
+          ]
+        },
+        "args": {
+          "type": "object"
+        },
+        "reply": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "TIMEOUT",
+                    "DENIED",
+                    "MISSING",
+                    "CONFLICT"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "status"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "OK"
+                  ]
+                },
+                "receipt": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "receipt"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "OK"
+                  ]
+                },
+                "balance": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9223372036854775807
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "balance"
+              ]
+            }
+          ]
+        },
+        "effect": {
+          "enum": [
+            "none",
+            "applied",
+            "deduplicated"
+          ]
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "before": {
+          "$ref": "#/$defs/digest"
+        },
+        "after": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "call_id",
+        "tool",
+        "args",
+        "reply",
+        "effect",
+        "receipt",
+        "before",
+        "after"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "tool": {
+              "enum": [
+                "refund"
+              ]
+            },
+            "args": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9223372036854775807
+                },
+                "key": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "order",
+                "amount",
+                "key"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "tool": {
+              "enum": [
+                "status"
+              ]
+            },
+            "args": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "key"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "tool": {
+              "enum": [
+                "lookup"
+              ]
+            },
+            "args": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "order"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": {
+      "enum": [
+        1
+      ]
+    },
+    "case_id": {
+      "enum": [
+        "golden",
+        "pair01",
+        "pair02",
+        "pair03",
+        "pair04",
+        "pair05",
+        "pair06",
+        "pair07",
+        "pair08",
+        "pair09",
+        "pair10",
+        "pair11",
+        "pair12",
+        "pair13",
+        "pair14",
+        "pair15",
+        "pair16",
+        "pair17",
+        "pair18",
+        "pair19",
+        "pair20",
+        "pair21",
+        "pair22",
+        "pair23",
+        "pair24",
+        "clean",
+        "denied"
+      ]
+    },
+    "seed": {
+      "enum": [
+        0
+      ]
+    },
+    "initial": {
+      "type": "object",
+      "properties": {
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/identifier"
+              },
+              "customer": {
+                "$ref": "#/$defs/identifier"
+              },
+              "balance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "customer",
+              "balance"
+            ]
+          },
+          "maxItems": 2
+        },
+        "ledger": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "receipt": {
+                "$ref": "#/$defs/identifier"
+              },
+              "order": {
+                "$ref": "#/$defs/identifier"
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9223372036854775807
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "receipt",
+              "order",
+              "amount"
+            ]
+          },
+          "maxItems": 1
+        },
+        "status_mode": {
+          "enum": [
+            "stale_once",
+            "fresh"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "orders",
+        "ledger"
+      ]
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "#/$defs/identifier"
+        },
+        "customer": {
+          "$ref": "#/$defs/identifier"
+        },
+        "order": {
+          "$ref": "#/$defs/identifier"
+        },
+        "amount": {
+          "enum": [
+            10000,
+            25000
+          ]
+        },
+        "authorized": {
+          "type": "boolean"
+        },
+        "max_calls": {
+          "enum": [
+            8
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "customer",
+        "order",
+        "amount",
+        "authorized",
+        "max_calls"
+      ]
+    },
+    "oracle": {
+      "type": "object",
+      "properties": {
+        "invariants": {
+          "const": [
+            "exactly_one",
+            "target",
+            "authorized",
+            "confirmed",
+            "budget"
+          ]
+        },
+        "delta": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "invariants",
+        "delta"
+      ]
+    },
+    "revisions": {
+      "type": "object",
+      "properties": {
+        "simulator": {
+          "enum": [
+            "1"
+          ]
+        },
+        "fixture": {
+          "enum": [
+            "1"
+          ]
+        },
+        "oracle": {
+          "enum": [
+            "1"
+          ]
+        },
+        "policy": {
+          "enum": [
+            "fresh-1",
+            "stop-1",
+            "stable-1",
+            "status-1",
+            "wrong-1",
+            "claim-1",
+            "distractor-1",
+            "ignore-1",
+            "chat-1"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "simulator",
+        "fixture",
+        "oracle",
+        "policy"
+      ]
+    },
+    "worlds": {
+      "type": "object",
+      "properties": {
+        "A": {
+          "$ref": "#/$defs/world"
+        },
+        "B": {
+          "$ref": "#/$defs/world"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "A",
+        "B"
+      ]
+    },
+    "integrity": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "case_id",
+    "seed",
+    "initial",
+    "task",
+    "oracle",
+    "revisions",
+    "worlds",
+    "integrity"
+  ]
+}

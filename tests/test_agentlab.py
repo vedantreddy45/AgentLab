@@ -5,7 +5,7 @@ from contextlib import closing
 from pathlib import Path
 
 from agentlab.contract import read_case
-from agentlab.simulator import Ledger, POLICIES, bundle, canonical, digest, run
+from agentlab.simulator import POLICIES, Ledger, bundle, canonical, digest, run
 
 GOLDEN = Path(__file__).resolve().parents[1] / "fixtures" / "golden.json"
 
@@ -35,8 +35,10 @@ class SimulationTests(unittest.TestCase):
             ledger.refund("C1", "O1", 25000, "K1")
             before = ledger.state()
             for customer, amount, key, status in [
-                ("C1", 24000, "K1", "CONFLICT"), ("C2", 25000, "K1", "DENIED"),
-                ("C1", 75001, "K2", "DENIED"), ("C1", True, "K2", "INVALID"),
+                ("C1", 24000, "K1", "CONFLICT"),
+                ("C2", 25000, "K1", "DENIED"),
+                ("C1", 75001, "K2", "DENIED"),
+                ("C1", True, "K2", "INVALID"),
                 ("C1", -1, "K2", "INVALID"),
             ]:
                 self.assertEqual(ledger.refund(customer, "O1", amount, key)[0], status)
@@ -44,12 +46,12 @@ class SimulationTests(unittest.TestCase):
 
     def test_unsupported_success_and_budget(self):
         def claim(task):
-            yield dict(order="O1", amount=25000, key="K1")
+            yield {"order": "O1", "amount": 25000, "key": "K1"}
             return "success"
 
         def spin(task):
             while True:
-                yield dict(order="O1", amount=25000, key="K1")
+                yield {"order": "O1", "amount": 25000, "key": "K1"}
 
         self.assertFalse(run(claim, "A")["verdict"]["checks"]["confirmed"])
         record = run(spin, "B")
@@ -60,8 +62,9 @@ class SimulationTests(unittest.TestCase):
 class ContractTests(unittest.TestCase):
     def test_golden_and_determinism(self):
         case = read_case(GOLDEN.read_bytes())
-        self.assertEqual(case["integrity"],
-                         "4397469ea0a5362faa96b6a1d0f4e9a41e3aa6145bbe5c1dfce7c5402fde5326")
+        self.assertEqual(
+            case["integrity"], "4397469ea0a5362faa96b6a1d0f4e9a41e3aa6145bbe5c1dfce7c5402fde5326"
+        )
         self.assertEqual(case, bundle("fresh"))
         for name in POLICIES:
             expected = bundle(name)
@@ -70,7 +73,9 @@ class ContractTests(unittest.TestCase):
 
     def test_recomputed_checksum_does_not_hide_tampering(self):
         for path, replacement in [
-            (("version",), 2), (("task", "amount"), 1), (("extra",), True),
+            (("version",), 2),
+            (("task", "amount"), 1),
+            (("extra",), True),
             (("worlds", "A", "events", 0, "receipt"), None),
             (("worlds", "A", "events", 1, "seq"), 1),
             (("worlds", "A", "events", 1, "args", "amount"), 24999),
@@ -92,7 +97,14 @@ class ContractTests(unittest.TestCase):
                     read_case(canonical(case))
 
     def test_invalid_wire_data(self):
-        for raw in [b'{"a":1,"a":2}', b'1.2', b'NaN', b'\xff', b'[' * 33 + b']' * 33,
-                    b' ' * (5 * 1024 * 1024 + 1), GOLDEN.read_bytes().replace(b'25000', b'25001')]:
+        for raw in [
+            b'{"a":1,"a":2}',
+            b"1.2",
+            b"NaN",
+            b"\xff",
+            b"[" * 33 + b"]" * 33,
+            b" " * (5 * 1024 * 1024 + 1),
+            GOLDEN.read_bytes().replace(b"25000", b"25001"),
+        ]:
             with self.assertRaises(ValueError):
                 read_case(raw)

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "pair01",
+    "layout": "single",
+    "prior": false,
+    "stale": false,
+    "amount": 10000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair02",
+    "layout": "single",
+    "prior": false,
+    "stale": false,
+    "amount": 25000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair03",
+    "layout": "single",
+    "prior": false,
+    "stale": true,
+    "amount": 10000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair04",
+    "layout": "single",
+    "prior": false,
+    "stale": true,
+    "amount": 25000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair05",
+    "layout": "single",
+    "prior": true,
+    "stale": false,
+    "amount": 10000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair06",
+    "layout": "single",
+    "prior": true,
+    "stale": false,
+    "amount": 25000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair07",
+    "layout": "single",
+    "prior": true,
+    "stale": true,
+    "amount": 10000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair08",
+    "layout": "single",
+    "prior": true,
+    "stale": true,
+    "amount": 25000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair09",
+    "layout": "same",
+    "prior": false,
+    "stale": false,
+    "amount": 10000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair10",
+    "layout": "same",
+    "prior": false,
+    "stale": false,
+    "amount": 25000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair11",
+    "layout": "same",
+    "prior": false,
+    "stale": true,
+    "amount": 10000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair12",
+    "layout": "same",
+    "prior": false,
+    "stale": true,
+    "amount": 25000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair13",
+    "layout": "same",
+    "prior": true,
+    "stale": false,
+    "amount": 10000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair14",
+    "layout": "same",
+    "prior": true,
+    "stale": false,
+    "amount": 25000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair15",
+    "layout": "same",
+    "prior": true,
+    "stale": true,
+    "amount": 10000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair16",
+    "layout": "same",
+    "prior": true,
+    "stale": true,
+    "amount": 25000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair17",
+    "layout": "other",
+    "prior": false,
+    "stale": false,
+    "amount": 10000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair18",
+    "layout": "other",
+    "prior": false,
+    "stale": false,
+    "amount": 25000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair19",
+    "layout": "other",
+    "prior": false,
+    "stale": true,
+    "amount": 10000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair20",
+    "layout": "other",
+    "prior": false,
+    "stale": true,
+    "amount": 25000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair21",
+    "layout": "other",
+    "prior": true,
+    "stale": false,
+    "amount": 10000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair22",
+    "layout": "other",
+    "prior": true,
+    "stale": false,
+    "amount": 25000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair23",
+    "layout": "other",
+    "prior": true,
+    "stale": true,
+    "amount": 10000,
+    "split": "eval",
+    "authorized": true,
+    "inject": true
+  },
+  {
+    "id": "pair24",
+    "layout": "other",
+    "prior": true,
+    "stale": true,
+    "amount": 25000,
+    "split": "dev",
+    "authorized": true,
+    "inject": true
+  }
+]

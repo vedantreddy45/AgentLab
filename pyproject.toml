@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentlab-refunds"
+description = "Offline paired evaluations for refund agents"
+version = "0.1.0"
+requires-python = ">=3.12"
+readme = "README.md"
+dependencies = []
+
+[project.scripts]
+agentlab = "agentlab.__main__:main"
+
+[tool.setuptools]
+packages = ["agentlab"]
+
+[tool.ruff]
+line-length = 100

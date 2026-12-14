@@ -49,13 +49,9 @@ the original receipt and key in the same transaction. With an identical payload,
 K1 retrieves that receipt without a second write. A correct balance alone can
 still hide an unsupported claim of success.
 
-## Current scope
+## Evaluation cases
 
-This preview runs three trusted scripts with one order and an eight-call budget.
-It does not run a live model or isolate untrusted code. The [reader](agentlab/contract.py)
-accepts only the built-in golden variants and checks them by replay. A SHA-256
-checksum detects drift but cannot prove authorship. Cross-project compatibility,
-general scenarios and status lookups are pending.
+The [fixed matrix](fixtures/matrix.json) covers 24 pairs split equally between development and evaluation, plus separate clean and denied controls. The [v1 schema](fixtures/case-v1.schema.json) defines the wire format. Replay verifies the journal and ledger against the local catalog. The checksum detects drift but cannot prove authorship. Run trusted policies only.
 
 ## Contributing
 
