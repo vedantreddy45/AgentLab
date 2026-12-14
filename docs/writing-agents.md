@@ -30,7 +30,7 @@ A different amount with an already committed key causes a conflict.
 
 ```python
 from examples.custom_policy import refund_once
-from agentlab.simulator import run
+from agentlab_refunds.simulator import run
 
 for world in "AB":
     print(world, run(refund_once, world)["verdict"])

@@ -6,7 +6,7 @@ from the repository root. Everything in this guide runs offline.
 ## 1. Reproduce the problem
 
 ```sh
-python3 -m agentlab
+python3 -m agentlab_refunds
 python3 -m examples.basic_agent
 ```
 
@@ -17,8 +17,8 @@ accept both outcomes.
 ## 2. Read the private evidence
 
 ```sh
-python3 -m agentlab --verify fixtures/golden.json
-python3 -m agentlab --check fresh
+python3 -m agentlab_refunds --verify fixtures/golden.json
+python3 -m agentlab_refunds --check fresh
 ```
 
 Verification succeeds because the recording is accurate. The second command
@@ -30,8 +30,8 @@ the two first replies, then compare their receipts and balances.
 
 ```sh
 python3 -m examples.safe_retry
-python3 -m agentlab --check stable
-python3 -m agentlab --check status --split eval
+python3 -m agentlab_refunds --check stable
+python3 -m agentlab_refunds --check status --split eval
 ```
 
 Expect a deduplicated receipt in A and a new payment in B. Both checks should
@@ -45,8 +45,9 @@ and four control executions without changing the built-in benchmark.
 
 ## Install the CLI in isolation
 
-The distribution is `agentlab-refunds`. Use a fresh environment because a
-[separate PyPI project](https://pypi.org/project/agentlab/) shares the import name.
+The distribution and command are `agentlab-refunds`. Use
+`agentlab_refunds` in Python imports. See the
+[migration table](../README.md#upgrading-from-02) if you used an earlier build.
 Installing from this checkout requires access to its build dependency.
 
 ```sh

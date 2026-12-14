@@ -1,10 +1,10 @@
 import unittest
 from unittest.mock import patch
 
-from agentlab.contract import read_case, read_recording
-from agentlab.runner import replay
-from agentlab.scenarios import MATRIX
-from agentlab.simulator import POLICIES, bundle, canonical, digest
+from agentlab_refunds.contract import read_case, read_recording
+from agentlab_refunds.runner import replay
+from agentlab_refunds.scenarios import MATRIX
+from agentlab_refunds.simulator import POLICIES, bundle, canonical, digest
 
 
 class RunnerTests(unittest.TestCase):
@@ -56,7 +56,7 @@ class RunnerTests(unittest.TestCase):
         from contextlib import redirect_stderr, redirect_stdout
         from pathlib import Path
 
-        from agentlab.__main__ import main
+        from agentlab_refunds.__main__ import main
 
         golden = Path(__file__).parents[1] / "fixtures/golden.json"
         for name, code in [("fresh", 1), ("stable", 0), ("stop", 1)]:

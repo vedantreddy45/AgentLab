@@ -6,10 +6,10 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-from agentlab.__main__ import main
-from agentlab.chat import Chat, trials
-from agentlab.contract import read_case
-from agentlab.scenarios import GOLDEN
+from agentlab_refunds.__main__ import main
+from agentlab_refunds.chat import Chat, trials
+from agentlab_refunds.contract import read_case
+from agentlab_refunds.scenarios import GOLDEN
 from tests.test_end_to_end import response
 
 
@@ -26,7 +26,7 @@ class TrialTests(unittest.TestCase):
         adapter = Chat("sim", lambda _: replies.pop(0), 120, 10)
         out, log = io.StringIO(), io.StringIO()
         with (
-            patch("agentlab.chat.configured", return_value=adapter),
+            patch("agentlab_refunds.chat.configured", return_value=adapter),
             redirect_stdout(out),
             redirect_stderr(log),
         ):
@@ -53,7 +53,7 @@ class TrialTests(unittest.TestCase):
         self.assertEqual((stats["requests"], stats["reported_microusd"], code), (1, 12, 2))
 
     def test_bounds_checked_before_network(self):
-        with patch("agentlab.chat.configured") as make, redirect_stderr(io.StringIO()):
+        with patch("agentlab_refunds.chat.configured") as make, redirect_stderr(io.StringIO()):
             for args in (
                 ["--trials", "2"],
                 ["--chat", "--trials", "0"],

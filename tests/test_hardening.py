@@ -8,18 +8,18 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from agentlab import chat
-from agentlab.__main__ import main
-from agentlab.contract import read_case
-from agentlab.scenarios import GOLDEN
-from agentlab.simulator import bundle, canonical, digest
+from agentlab_refunds import chat
+from agentlab_refunds.__main__ import main
+from agentlab_refunds.contract import read_case
+from agentlab_refunds.scenarios import GOLDEN
+from agentlab_refunds.simulator import bundle, canonical, digest
 from tests.test_end_to_end import response
 
 
 class BoundaryTests(unittest.TestCase):
     def test_paid_mode_must_be_explicit(self):
         with (
-            patch("agentlab.chat.configured", return_value=None) as configure,
+            patch("agentlab_refunds.chat.configured", return_value=None) as configure,
             redirect_stderr(io.StringIO()),
         ):
             with self.assertRaises(SystemExit):
@@ -60,7 +60,7 @@ class BoundaryTests(unittest.TestCase):
 
 class ProviderTests(unittest.TestCase):
     def test_endpoint_must_not_include_userinfo(self):
-        with patch("agentlab.chat.HTTPSConnection") as connect:
+        with patch("agentlab_refunds.chat.HTTPSConnection") as connect:
             with self.assertRaises(ValueError):
                 chat.post("https://:secret@example.org/chat", "dummy", {})
             connect.assert_not_called()
@@ -96,7 +96,7 @@ class ProviderTests(unittest.TestCase):
         stdout, stderr = io.StringIO(), io.StringIO()
         with (
             patch.dict("os.environ", env),
-            patch("agentlab.chat.post", return_value=reply),
+            patch("agentlab_refunds.chat.post", return_value=reply),
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
@@ -118,7 +118,7 @@ class ProviderTests(unittest.TestCase):
 
 class RuntimeTests(unittest.TestCase):
     def test_invalid_split_does_not_produce_empty_success(self):
-        from agentlab.report import evaluate
+        from agentlab_refunds.report import evaluate
 
         with self.assertRaises(ValueError):
             evaluate("stable", "typo")
@@ -126,7 +126,7 @@ class RuntimeTests(unittest.TestCase):
     def test_invalid_deadline_does_not_change_process_handler(self):
         import signal
 
-        from agentlab.simulator import deadline
+        from agentlab_refunds.simulator import deadline
 
         if not hasattr(signal, "setitimer"):
             self.skipTest("Unix only")
@@ -142,7 +142,7 @@ class RuntimeTests(unittest.TestCase):
     def test_existing_timer_is_left_alone(self):
         import signal
 
-        from agentlab.simulator import deadline
+        from agentlab_refunds.simulator import deadline
 
         if not hasattr(signal, "setitimer"):
             self.skipTest("Unix only")
@@ -155,7 +155,7 @@ class RuntimeTests(unittest.TestCase):
             set_timer.assert_not_called()
 
     def test_eighth_tool_can_finish_and_ninth_never_writes(self):
-        from agentlab.simulator import run
+        from agentlab_refunds.simulator import run
 
         def policy(task):
             for _ in range(6):
@@ -178,7 +178,7 @@ class RuntimeTests(unittest.TestCase):
 
         with (
             patch(
-                "agentlab.simulator.sqlite3.connect",
+                "agentlab_refunds.simulator.sqlite3.connect",
                 side_effect=sqlite3.OperationalError("details"),
             ),
             redirect_stderr(io.StringIO()) as log,

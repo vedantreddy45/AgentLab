@@ -5,8 +5,8 @@ from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path
 
-from agentlab.scenarios import CONTROLS, MATRIX, Scenario
-from agentlab.simulator import Ledger, bundle, run, validate_call
+from agentlab_refunds.scenarios import CONTROLS, MATRIX, Scenario
+from agentlab_refunds.simulator import Ledger, bundle, run, validate_call
 
 
 class MatrixTests(unittest.TestCase):
@@ -111,7 +111,7 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(record["verdict"]["delta"], 10000)
 
     def test_receipt_without_debit_fails(self):
-        from agentlab.simulator import verify
+        from agentlab_refunds.simulator import verify
 
         with closing(sqlite3.connect(":memory:")) as db:
             ledger = Ledger(db)

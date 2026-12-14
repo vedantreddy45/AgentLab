@@ -3,7 +3,15 @@
 These entries describe repository milestones. They do not imply a package
 publication or tagged release.
 
-## Unreleased
+## 0.3.0 · unreleased
+
+- **Breaking change.** Import `agentlab_refunds` and use the
+  `agentlab-refunds` command. The previous `agentlab` import and executable
+  are removed. Existing v1 evidence and benchmark results remain compatible.
+- Adopt the MIT license and include its full text in both distributions.
+- Make the tested wheel, source archive and SHA-256 checksums available from
+  GitHub Actions. This does not publish a package to PyPI.
+
 
 - Require full CLI flags and validate integer trial and spending limits.
 - Reject malformed tool identifiers and reflected credentials in provider
@@ -11,7 +19,7 @@ publication or tagged release.
 - Identify the first failing case and the location of inconsistent evidence.
   Return exit 2 for report write failures and runner errors.
 - Preserve active process timers and reject invalid evaluation splits.
-- Add the `agentlab-refunds` command, source archive checks, guides and examples.
+- Add source archive checks, guides and runnable examples.
 
 ## 0.2.0 development milestone
 

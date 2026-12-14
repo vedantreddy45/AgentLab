@@ -6,12 +6,12 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from agentlab.__main__ import main
-from agentlab.chat import Chat, post, trial
-from agentlab.contract import read_case
-from agentlab.report import evaluate
-from agentlab.scenarios import GOLDEN
-from agentlab.simulator import canonical, digest
+from agentlab_refunds.__main__ import main
+from agentlab_refunds.chat import Chat, post, trial
+from agentlab_refunds.contract import read_case
+from agentlab_refunds.report import evaluate
+from agentlab_refunds.scenarios import GOLDEN
+from agentlab_refunds.simulator import canonical, digest
 
 
 def response(tool, args):
@@ -92,7 +92,7 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(evaluate("fresh")["summary"]["duplicate_A"], 24)
         self.assertEqual(evaluate("stop")["summary"]["missing_B"], 24)
         self.assertEqual(evaluate("claim")["summary"]["unsupported"], 48)
-        with patch("agentlab.report.bundle", side_effect=TimeoutError):
+        with patch("agentlab_refunds.report.bundle", side_effect=TimeoutError):
             result = evaluate("stable")
             self.assertEqual(result["summary"]["scheduled"], 24)
             self.assertEqual(result["summary"]["inconclusive"], 24)
@@ -104,8 +104,8 @@ class EvaluationTests(unittest.TestCase):
     def test_all_report_links_and_snapshot(self):
         import re
 
-        from agentlab.policies import POLICIES
-        from agentlab.report import write_reports
+        from agentlab_refunds.policies import POLICIES
+        from agentlab_refunds.report import write_reports
 
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

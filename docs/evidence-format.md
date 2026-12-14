@@ -1,7 +1,7 @@
 # Evidence v1
 
 The [schema](../fixtures/case-v1.schema.json) describes the structure.
-The [reader](../agentlab/contract.py) additionally validates canonical integrity,
+The [reader](../agentlab_refunds/contract.py) additionally validates canonical integrity,
 the catalog entry, tool arguments, state transitions, receipts and verdicts.
 The [golden case](../fixtures/golden.json) deliberately records a duplicate.
 

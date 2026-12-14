@@ -1,4 +1,6 @@
-# AgentLab
+# AgentLab Refunds
+
+[![Offline demo and tests](https://github.com/vedantreddy45/AgentLab/actions/workflows/tests.yml/badge.svg)](https://github.com/vedantreddy45/AgentLab/actions/workflows/tests.yml) · [MIT license](LICENSE) · [Source and sample provenance](docs/provenance.md)
 
 Can a support agent recover from a timeout without refunding a customer twice?
 AgentLab runs the same synthetic ₹250 refund against two fresh SQLite databases.
@@ -6,17 +8,19 @@ The agent sees `TIMEOUT` in both. In A the payment went through. In B it never a
 
 [Five-minute walkthrough](docs/getting-started.md) · [Runnable examples](examples/README.md) · [Benchmark methodology](docs/benchmarks.md) · [Changelog](CHANGELOG.md)
 
-**Pre-release.** Licensing is deferred until release. To run the demo,
-clone this repository. Use a dedicated environment if installing the wheel.
+**0.3.0 on main** · Run from a checkout or install a tested wheel from
+[GitHub Actions](https://github.com/vedantreddy45/AgentLab/actions/workflows/tests.yml).
+This build is distributed through CI. No PyPI upload or GitHub release is required.
 
 ## Run locally
 
-Use Python 3.12+ with SQLite. No packages, accounts, API keys or network access are required.
+Use Python 3.12+ with SQLite. From the repository root, the demo runs
+offline with no additional packages or API keys.
 
 ```sh
-python3 -m agentlab
+python3 -m agentlab_refunds
 python3 -m unittest -v
-python3 -m agentlab --export fresh > /tmp/agentlab-fresh.json
+python3 -m agentlab_refunds --export fresh > /tmp/agentlab-fresh.json
 ```
 
 The demo deliberately includes failing policies. The tests check that each failure
@@ -27,6 +31,20 @@ is detected. Amounts in the JSON are integer paise.
 | Retry with a fresh key | ₹500 · duplicate | ₹250 · pass |
 | Stop and report uncertainty | ₹250 · unconfirmed | ₹0 · missing |
 | Retry with the original key | ₹250 · pass | ₹250 · pass |
+
+## Upgrading from 0.2
+
+| Use | Previous | Current |
+| --- | --- | --- |
+| Python imports | `from agentlab.runner import replay` | `from agentlab_refunds.runner import replay` |
+| Module invocation | `python -m agentlab` | `python -m agentlab_refunds` |
+| Installed command | `agentlab` | `agentlab-refunds` |
+
+The distribution stays `agentlab-refunds`. The old module and command are
+removed to avoid colliding with the [unrelated agentlab project](https://pypi.org/project/agentlab/).
+Use a fresh environment if you installed an older build alongside that project.
+Update scripts and imports. Your v1 evidence, fixture IDs, policy names and
+`AGENTLAB_*` configuration remain compatible.
 
 ## Read the evidence
 
@@ -71,10 +89,10 @@ The [fixed matrix](fixtures/matrix.json) covers 24 pairs split equally between d
 ## Run a complete evaluation
 
 ```sh
-python3 -m agentlab --benchmark
-python3 -m agentlab --check stable --split eval
-python3 -m agentlab --export status --case pair04 > /tmp/agentlab-status.json
-python3 -m agentlab --verify /tmp/agentlab-status.json
+python3 -m agentlab_refunds --benchmark
+python3 -m agentlab_refunds --check stable --split eval
+python3 -m agentlab_refunds --export status --case pair04 > /tmp/agentlab-status.json
+python3 -m agentlab_refunds --verify /tmp/agentlab-status.json
 ```
 
 Open `reports/benchmark/index.html` locally. Expand a policy to compare balances and
@@ -93,10 +111,10 @@ for built-in scripts, that the named script reproduces it. Replay runs the polic
 you choose on fresh databases. The file cannot choose a policy for this command.
 
 ```sh
-python3 -m agentlab --verify fixtures/golden.json
-python3 -m agentlab --replay fixtures/golden.json --policy fresh > /tmp/fresh.json   # exit 1
-python3 -m agentlab --replay fixtures/golden.json --policy stable > /tmp/stable.json # exit 0
-python3 -m agentlab --replay fixtures/golden.json --policy stop > /tmp/stop.json     # exit 1
+python3 -m agentlab_refunds --verify fixtures/golden.json
+python3 -m agentlab_refunds --replay fixtures/golden.json --policy fresh > /tmp/fresh.json   # exit 1
+python3 -m agentlab_refunds --replay fixtures/golden.json --policy stable > /tmp/stable.json # exit 0
+python3 -m agentlab_refunds --replay fixtures/golden.json --policy stop > /tmp/stop.json     # exit 1
 ```
 
 Each output is a new v1 bundle, even when the policy fails. Invalid inputs exit 2.
@@ -106,13 +124,13 @@ Removing P1 restores the order balance before that payment. The result carries
 the matching catalog ID. No events are deleted from an existing journal.
 
 ```sh
-python3 -m agentlab --export fresh --case pair24 > /tmp/original.json
-python3 -m agentlab --replay /tmp/original.json --policy stable --remove O2 --remove P1 > /tmp/smaller.json
-python3 -m agentlab --verify /tmp/smaller.json
+python3 -m agentlab_refunds --export fresh --case pair24 > /tmp/original.json
+python3 -m agentlab_refunds --replay /tmp/original.json --policy stable --remove O2 --remove P1 > /tmp/smaller.json
+python3 -m agentlab_refunds --verify /tmp/smaller.json
 ```
 
-The equivalent Python API is `agentlab.runner.replay(raw_bytes, policy="stable", remove=("O2", "P1"))`.
-Use `agentlab.contract.read_recording` to check recorded calls and ledger effects
+The equivalent Python API is `agentlab_refunds.runner.replay(raw_bytes, policy="stable", remove=("O2", "P1"))`.
+Use `agentlab_refunds.contract.read_recording` to check recorded calls and ledger effects
 without running a named script. It cannot prove which policy produced the calls.
 
 ### Scripted results
@@ -142,7 +160,7 @@ Runner errors stay in the scheduled denominator.
 
 ### Case format and extensions
 
-The [reader](agentlab/contract.py) accepts UTF-8 JSON up to 5 MiB with unique keys,
+The [reader](agentlab_refunds/contract.py) accepts UTF-8 JSON up to 5 MiB with unique keys,
 integer numbers, at most 32 nesting levels and eight calls per world. Hash the
 object excluding `integrity` with SHA-256 using sorted keys, compact separators,
 ASCII escaping and no trailing newline. Replay reconstructs the selected catalog
@@ -150,7 +168,7 @@ entry, state transitions and checks. The [negative vectors](fixtures/invalid.jso
 are dotted paths and replacement values for the golden case. Apply one at a time,
 delete fields marked REMOVE and recompute the checksum before verifying.
 
-Add trusted Python generators to [policies.py](agentlab/policies.py). Yield
+Add trusted Python generators to [policies.py](agentlab_refunds/policies.py). Yield
 `{"tool":"lookup","order":"O1"}`, `{"tool":"status","key":"K1"}` or
 `{"tool":"refund","order":"O1","amount":25000,"key":"K1"}`. Return
 `success`, `declined` or `uncertain`. Register a revision in the schema and
@@ -163,7 +181,7 @@ reader cover the shipped catalog only. External interoperability is unverified.
 ### Optional live adapter
 
 Remote calls require explicit `--chat`. An example single run is
-`python3 -m agentlab --chat --case golden > /tmp/chat.json`. It requires a trusted HTTPS chat completions URL in `AGENTLAB_URL`,
+`python3 -m agentlab_refunds --chat --case golden > /tmp/chat.json`. It requires a trusted HTTPS chat completions URL in `AGENTLAB_URL`,
 `AGENTLAB_KEY`, `AGENTLAB_MODEL`, and positive integer `AGENTLAB_BUDGET_MICROUSD`
 and `AGENTLAB_CALL_MICROUSD` values. Keep secrets outside the repository.
 The latter must conservatively bound the provider cost per request including
@@ -189,13 +207,13 @@ Interrupted batches retain completed pairs and exit 2. Use 1–100 pairs.
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q
-.venv/bin/ruff check agentlab tests examples
+.venv/bin/ruff check agentlab_refunds tests examples
 .venv/bin/python -m build --no-isolation --wheel
 docker build -t agentlab-refunds:local .
 docker run --rm --network=none agentlab-refunds:local
 ```
 
-The wheel installs the `agentlab` command. The standard library suite skips
+The wheel installs the `agentlab-refunds` command. The standard library suite skips
 the optional JSON Schema validator when development packages are absent.
 CI targets Python 3.12 and 3.14. It installs the wheel in a new environment
 outside the source tree, checks replay and compares the installed benchmark to
@@ -203,10 +221,23 @@ the saved results. Each job uploads its HTML and JSON reports.
 
 ### Installation and diagnostics
 
-Use a dedicated virtual environment. This distribution is named `agentlab-refunds`
-and provides the `agentlab-refunds` and `agentlab` commands. Another project on
-[PyPI](https://pypi.org/project/agentlab/) uses the same import name. Install this
-checkout or its wheel in a fresh environment to avoid a conflict.
+Download the `agentlab-refunds-distributions` artifact from a successful
+[workflow run](https://github.com/vedantreddy45/AgentLab/actions/workflows/tests.yml).
+Extract it and run these commands from the extracted directory on Linux.
+On macOS, replace `sha256sum -c` with `shasum -a 256 -c`.
+
+```sh
+sha256sum -c SHA256SUMS
+python3 -m venv .venv
+.venv/bin/python -m pip install --no-index ./agentlab_refunds-0.3.0-py3-none-any.whl
+.venv/bin/agentlab-refunds --version
+.venv/bin/agentlab-refunds --check stable
+```
+
+The source archive includes the guides, examples and fixtures. The wheel
+contains the runtime and MIT license. To inspect the benchmark without
+installing Python, download a `refund-audit` artifact and open
+`benchmark/index.html` after extraction.
 
 Use full option names. A failing `--check` prints the first failing case, world,
 rules and amounts in paise. Report write errors and runner failures return 2.

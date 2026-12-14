@@ -1,6 +1,6 @@
 """Observe a duplicate payment that a successful second reply can hide."""
 
-from agentlab.simulator import bundle
+from agentlab_refunds.simulator import bundle
 
 
 def main():

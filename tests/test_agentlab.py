@@ -4,8 +4,8 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from agentlab.contract import read_case
-from agentlab.simulator import POLICIES, Ledger, bundle, canonical, digest, run
+from agentlab_refunds.contract import read_case
+from agentlab_refunds.simulator import POLICIES, Ledger, bundle, canonical, digest, run
 
 GOLDEN = Path(__file__).resolve().parents[1] / "fixtures" / "golden.json"
 

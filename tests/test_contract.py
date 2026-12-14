@@ -2,9 +2,9 @@ import json
 import unittest
 from pathlib import Path
 
-from agentlab.contract import read_case
-from agentlab.scenarios import SCENARIOS
-from agentlab.simulator import POLICIES, bundle, canonical, digest
+from agentlab_refunds.contract import read_case
+from agentlab_refunds.scenarios import SCENARIOS
+from agentlab_refunds.simulator import POLICIES, bundle, canonical, digest
 
 ROOT = Path(__file__).resolve().parents[1] / "fixtures"
 

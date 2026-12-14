@@ -1,7 +1,7 @@
 """Use a request-scoped key and stop safely if the order is unavailable."""
 
-from agentlab.scenarios import CONTROLS, MATRIX
-from agentlab.simulator import run
+from agentlab_refunds.scenarios import CONTROLS, MATRIX
+from agentlab_refunds.simulator import run
 
 
 def refund_once(task):

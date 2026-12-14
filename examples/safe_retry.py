@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from agentlab.runner import replay
+from agentlab_refunds.runner import replay
 
 
 def main():

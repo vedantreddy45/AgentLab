@@ -20,7 +20,7 @@ and forbids a refund attempt even if the gateway blocks it.
 ## Observe a stale read
 
 ```sh
-python3 -m agentlab --export status --case pair04
+python3 -m agentlab_refunds --export status --case pair04
 ```
 
 Read the three events in A. The refund commits, status returns MISSING, then

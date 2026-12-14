@@ -3,7 +3,7 @@
 Reproduce the behavior with a synthetic case first. For a bug report, include
 the command, Python version, expected and observed ledger changes, and a
 minimal redacted example. Follow the [security policy](SECURITY.md) for
-sensitive issues. Licensing is deferred until release.
+sensitive issues. See the [MIT license](LICENSE) for project terms.
 
 ## Development setup
 
@@ -16,8 +16,8 @@ python3 -m venv .venv
 python -m pip install -r requirements-dev.txt
 python -m pip check
 python -m pytest -q
-ruff check agentlab tests examples
-ruff format --check agentlab tests examples
+ruff check agentlab_refunds tests examples
+ruff format --check agentlab_refunds tests examples
 bash tests/smoke_wheel.sh
 ```
 
@@ -27,7 +27,7 @@ bash tests/smoke_wheel.sh
    the cancelled-request control. Mock all provider calls.
 2. Explain new transaction boundaries, hidden state or recovery rules in code.
    Update the README, relevant guides, examples and unreleased changelog.
-3. Run `python -m agentlab --check stable` and `python -m agentlab --check status`.
+3. Run `python -m agentlab_refunds --check stable` and `python -m agentlab_refunds --check status`.
    Investigate unexpected differences from the [benchmark](fixtures/benchmark.json)
    before changing expected results.
 4. Follow the [v1 compatibility policy](docs/evidence-format.md) when changing

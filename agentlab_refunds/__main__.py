@@ -6,7 +6,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from . import chat
+from . import __version__, chat
 from .contract import read_case
 from .report import evaluate, write_reports
 from .runner import replay
@@ -52,6 +52,7 @@ def main(argv=None):
 
 def execute(argv):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--version", action="version", version=f"agentlab-refunds {__version__}")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--export", choices=POLICIES, help="print a JSON bundle")
     group.add_argument("--verify", type=Path, help="check integrity and replay a bundle")

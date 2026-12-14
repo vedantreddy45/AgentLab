@@ -25,7 +25,9 @@ class GuideTests(unittest.TestCase):
                     headings = re.findall(
                         r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.MULTILINE
                     )
-                    self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings])
+                    self.assertIn(
+                        anchor, [h.lower().replace(".", "").replace(" ", "-") for h in headings]
+                    )
 
     def test_examples(self):
         for name, lines in {

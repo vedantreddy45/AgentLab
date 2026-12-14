@@ -1,7 +1,7 @@
 # Architecture and trust boundaries
 
-[Scenarios](../agentlab/scenarios.py) describe synthetic orders, prior payments
-and a task. Each call to [run](../agentlab/simulator.py) creates a fresh SQLite
+[Scenarios](../agentlab_refunds/scenarios.py) describe synthetic orders, prior payments
+and a task. Each call to [run](../agentlab_refunds/simulator.py) creates a fresh SQLite
 database. Worlds execute serially. Their initial balances and tasks are equal.
 
 ```mermaid

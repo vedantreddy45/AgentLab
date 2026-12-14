@@ -1,5 +1,5 @@
 *
-!agentlab/
+!agentlab_refunds/
 !fixtures/
 !tests/
 !examples/
@@ -10,3 +10,5 @@
 !CHANGELOG.md
 !requirements-dev.txt
 **/__pycache__/
+!LICENSE
+!pyproject.toml

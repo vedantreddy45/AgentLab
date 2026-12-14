@@ -7,10 +7,11 @@ The project declares no third-party runtime dependencies. Python must include
 SQLite. The optional Docker build uses the upstream `python:3.14.4-slim`
 image. The source archive also carries the guides, examples, tests and fixtures.
 
-The distribution name is `agentlab-refunds`. The import name `agentlab`
-overlaps with an [unrelated project](https://pypi.org/project/agentlab/).
-Use a separate environment. Registry ownership and a public package release
-are pending. The project license is deferred until release.
+The [MIT license](../LICENSE) covers the original AgentLab project.
+The distribution and CLI use `agentlab-refunds`. The import path is
+`agentlab_refunds` to avoid the [existing agentlab package](https://pypi.org/project/agentlab/).
+CI tests installation and removal alongside an unrelated module and command
+with the old name. This build has not been uploaded to PyPI.
 
 ## Development dependencies
 
@@ -31,10 +32,10 @@ index access in a clean environment.
 
 ## Synthetic fixtures
 
-- [Scenarios](../agentlab/scenarios.py) creates the order, customer, history
+- [Scenarios](../agentlab_refunds/scenarios.py) creates the order, customer, history
   and request identifiers. The matrix is the ordered list of scenario fields.
 - [Golden evidence](../fixtures/golden.json) comes from
-  `python3 -m agentlab --export fresh`. Its integrity value is pinned in tests.
+  `python3 -m agentlab_refunds --export fresh`. Its integrity value is pinned in tests.
 - [Invalid vectors](../fixtures/invalid.json) describe synthetic mutations
   for the reader. The schema describes the v1 catalog.
 - [Benchmark results](../fixtures/benchmark.json) come from the offline

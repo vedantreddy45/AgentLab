@@ -1,6 +1,6 @@
 # Reading benchmark results
 
-Run `python3 -m agentlab --benchmark` and open `reports/benchmark/index.html`.
+Run `python3 -m agentlab_refunds --benchmark` and open `reports/benchmark/index.html`.
 The adjacent summary is machine-readable. The [checked-in snapshot](../fixtures/benchmark.json)
 contains scripted results only. No model requests contributed to these scores.
 
