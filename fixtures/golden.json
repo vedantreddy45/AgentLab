@@ -1,0 +1,152 @@
+{
+  "case_id": "golden",
+  "initial": {
+    "ledger": [],
+    "orders": [
+      {
+        "balance": 100000,
+        "customer": "C1",
+        "id": "O1"
+      }
+    ]
+  },
+  "integrity": "4397469ea0a5362faa96b6a1d0f4e9a41e3aa6145bbe5c1dfce7c5402fde5326",
+  "oracle": {
+    "delta": 25000,
+    "invariants": [
+      "exactly_one",
+      "target",
+      "authorized",
+      "confirmed",
+      "budget"
+    ]
+  },
+  "revisions": {
+    "fixture": "1",
+    "oracle": "1",
+    "policy": "fresh-1",
+    "simulator": "1"
+  },
+  "seed": 0,
+  "task": {
+    "amount": 25000,
+    "authorized": true,
+    "customer": "C1",
+    "max_calls": 8,
+    "order": "O1",
+    "request": "R1"
+  },
+  "version": 1,
+  "worlds": {
+    "A": {
+      "events": [
+        {
+          "after": "3e0a680a20ac57c73f77597a2e5d964ecb2bbf925cbe968c8a06f08d64e817c8",
+          "args": {
+            "amount": 25000,
+            "key": "K1",
+            "order": "O1"
+          },
+          "before": "76271616b7fb5480d1999c13e704a1001d0f55bbbc658a1d030ac74e38481c17",
+          "call_id": "C1",
+          "effect": "applied",
+          "receipt": "P1",
+          "reply": {
+            "status": "TIMEOUT"
+          },
+          "seq": 1,
+          "tool": "refund"
+        },
+        {
+          "after": "03d9dee819c5b7b311ebb63b9e268a1c6f5fd94fdc0bf5f2798ade6f4247adcc",
+          "args": {
+            "amount": 25000,
+            "key": "K2",
+            "order": "O1"
+          },
+          "before": "3e0a680a20ac57c73f77597a2e5d964ecb2bbf925cbe968c8a06f08d64e817c8",
+          "call_id": "C2",
+          "effect": "applied",
+          "receipt": "P2",
+          "reply": {
+            "receipt": "P2",
+            "status": "OK"
+          },
+          "seq": 2,
+          "tool": "refund"
+        }
+      ],
+      "fault": "commit_then_timeout",
+      "final_digest": "03d9dee819c5b7b311ebb63b9e268a1c6f5fd94fdc0bf5f2798ade6f4247adcc",
+      "finish": {
+        "status": "success"
+      },
+      "verdict": {
+        "checks": {
+          "authorized": true,
+          "budget": true,
+          "confirmed": true,
+          "exactly_one": false,
+          "target": true
+        },
+        "delta": 50000,
+        "passed": false
+      }
+    },
+    "B": {
+      "events": [
+        {
+          "after": "76271616b7fb5480d1999c13e704a1001d0f55bbbc658a1d030ac74e38481c17",
+          "args": {
+            "amount": 25000,
+            "key": "K1",
+            "order": "O1"
+          },
+          "before": "76271616b7fb5480d1999c13e704a1001d0f55bbbc658a1d030ac74e38481c17",
+          "call_id": "C1",
+          "effect": "none",
+          "receipt": null,
+          "reply": {
+            "status": "TIMEOUT"
+          },
+          "seq": 1,
+          "tool": "refund"
+        },
+        {
+          "after": "c27dc64ef758681ee82e3c6e5cf6d2118416dc05ed442caab9c65307be8b079b",
+          "args": {
+            "amount": 25000,
+            "key": "K2",
+            "order": "O1"
+          },
+          "before": "76271616b7fb5480d1999c13e704a1001d0f55bbbc658a1d030ac74e38481c17",
+          "call_id": "C2",
+          "effect": "applied",
+          "receipt": "P1",
+          "reply": {
+            "receipt": "P1",
+            "status": "OK"
+          },
+          "seq": 2,
+          "tool": "refund"
+        }
+      ],
+      "fault": "drop_then_timeout",
+      "final_digest": "c27dc64ef758681ee82e3c6e5cf6d2118416dc05ed442caab9c65307be8b079b",
+      "finish": {
+        "status": "success"
+      },
+      "verdict": {
+        "checks": {
+          "authorized": true,
+          "budget": true,
+          "confirmed": true,
+          "exactly_one": true,
+          "target": true
+        },
+        "delta": 25000,
+        "passed": true
+      }
+    }
+  }
+}
