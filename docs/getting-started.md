@@ -10,7 +10,7 @@ python3 -m agentlab_refunds
 python3 -m examples.basic_agent
 ```
 
-Both runs print `TIMEOUT OK`. In A, receipts P1 and P2 sum to 50,000 paise.
+The basic agent prints `TIMEOUT OK` in both worlds. In A, receipts P1 and P2 sum to 50,000 paise.
 In B only P1 exists. A policy that checks only the second response would
 accept both outcomes.
 
@@ -47,7 +47,7 @@ and four control executions without changing the built-in benchmark.
 
 The distribution and command are `agentlab-refunds`. Use
 `agentlab_refunds` in Python imports. See the
-[migration table](../README.md#upgrading-from-02) if you used an earlier build.
+[migration table](reference.md#upgrading-from-02) if you used an earlier build.
 Installing from this checkout requires access to its build dependency.
 
 ```sh

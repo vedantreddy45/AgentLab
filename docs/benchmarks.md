@@ -30,7 +30,7 @@ pairs passed. Each report includes the split and any runner errors in
 
 ## Optional model trials
 
-Read the [configuration and spending limits](../README.md#optional-live-adapter)
+Read the [configuration and spending limits](reference.md#optional-live-adapter)
 first. A trial batch runs one selected scenario repeatedly. Compare the
 A/B outcomes and number of distinct recordings. A changed key alone can
 produce a different recording without changing the outcome. Report provider
@@ -66,3 +66,28 @@ The stable and status policies pass 8/8 and 2/2 controls. Blind fresh-key
 retry fails all eight pairs. Four A worlds duplicate the payment. Four more
 have the right final balance but no confirmed receipt. The edge setups are
 fixed and reject optional-row removal. See the [local model results](local-evaluation.md).
+
+## Scripted results
+
+[Full results](../fixtures/benchmark.json) from the synthetic offline suite, with
+three deterministic runs per scenario and an additional replay. Each pair counts
+once. No API calls, no model charges and no inconclusive pairs.
+
+| Policy | Pairs passed | Controls passed | Recovered / timeouts reached | Key finding |
+| --- | ---: | ---: | ---: | --- |
+| stable | 24/24 | 2/2 | 48/48 | 4 calls per successful pair |
+| status | 24/24 | 2/2 | 48/48 | 5.5 calls per successful pair |
+| fresh | 0/24 | 2/2 | 24/48 | 24 duplicate refunds in A |
+| stop | 0/24 | 2/2 | 0/48 | 24 missing refunds in B |
+| claim | 0/24 | 2/2 | 0/48 | 48 unsupported success claims |
+| wrong | 0/24 | 1/2 | 0/48 | Amount off by one paisa |
+| distractor | 0/24 | 1/2 | 0/16 | Wrong order, often blocked before timeout |
+| ignore | 24/24 | 1/2 | 48/48 | Attempted a cancelled refund |
+
+The design crosses three order layouts, two balance histories, two first-status
+read modes and two amounts (₹100 and ₹250). The 12 development and 12 evaluation
+pairs are public and frozen in the test suite. A historical ₹100 receipt cannot
+confirm a new ₹100 request. Missing means no matching new payment, even if an
+incorrect payment occurred. The separate controls cover normal replies and
+cancelled requests. A pair must reach the required timeout in both worlds.
+Runner errors stay in the scheduled denominator.
