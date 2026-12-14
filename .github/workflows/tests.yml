@@ -20,6 +20,9 @@ jobs:
       - run: ruff check agentlab_refunds tests examples && ruff format --check agentlab_refunds tests examples
       - run: python -m agentlab_refunds --check stable && python -m agentlab_refunds --check status
       - run: python -m agentlab_refunds --benchmark
+      - run: python -m agentlab_refunds --check stable --split edge
+      - run: python -m agentlab_refunds --check status --split edge
+      - run: python -m agentlab_refunds --benchmark --split edge
       - run: bash tests/smoke_wheel.sh packaged
       - name: Check distribution hashes
         working-directory: packaged

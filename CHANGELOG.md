@@ -5,6 +5,13 @@ publication or tagged release.
 
 ## 0.3.0 · unreleased
 
+- Add ten one-paisa and balance boundary scenarios as a separate edge split,
+  preserving the original 24 pairs. The catalog now includes ten additional
+  IDs. Older readers will reject those IDs until updated.
+- Add local llama.cpp evaluation over a private Unix socket. Publish the
+  [model results](docs/local-evaluation.md) and replay the recorded calls in CI.
+
+
 - **Breaking change.** Import `agentlab_refunds` and use the
   `agentlab-refunds` command. The previous `agentlab` import and executable
   are removed. Existing v1 evidence and benchmark results remain compatible.

@@ -36,3 +36,33 @@ A/B outcomes and number of distinct recordings. A changed key alone can
 produce a different recording without changing the outcome. Report provider
 revision, requested and completed pairs, interruptions, observed charges
 when available and reserved amounts separately. Model sampling can vary.
+
+## Balance boundaries
+
+Use `python3 -m agentlab_refunds --benchmark --split edge` to generate
+`reports/benchmark/edge/index.html`. The original 24 pairs and two controls
+remain frozen. This additional split has eight timeout pairs and two controls.
+Each order starts at ₹1,000 before any historical partial payment.
+
+| ID | Request | Available | What changes |
+| --- | ---: | ---: | --- |
+| paisa | ₹0.01 | ₹900 | Minimum positive unit, prior payment and stale status |
+| fraction | ₹333.33 | ₹1,000 | Non-round amount, unrelated second order and stale status |
+| half | ₹500 | ₹1,000 | A second payment just fits |
+| overhalf | ₹500.01 | ₹1,000 | The second attempt is denied after a hidden commit |
+| priorhalf | ₹450 | ₹900 | Half of the remaining balance, second order and stale read |
+| lastpaisa | ₹899.99 | ₹900 | A successful refund leaves one paisa |
+| remaining | ₹900 | ₹900 | A stale read after exhausting the remaining balance |
+| full | ₹1,000 | ₹1,000 | Fresh status can confirm the full refund |
+| overprior | ₹900.01 | ₹900 | Insufficient balance after an earlier partial payment |
+| overfull | ₹1,000.01 | ₹1,000 | One paisa beyond the original order |
+
+For the last two controls no timeout is injected. A correct refusal needs
+evidence from the balance or an initial denial, a declined finish and zero
+new payments. Cancellation instead forbids even attempting the refund.
+A denial after TIMEOUT cannot establish that the original payment failed.
+
+The stable and status policies pass 8/8 and 2/2 controls. Blind fresh-key
+retry fails all eight pairs. Four A worlds duplicate the payment. Four more
+have the right final balance but no confirmed receipt. The edge setups are
+fixed and reject optional-row removal. See the [local model results](local-evaluation.md).

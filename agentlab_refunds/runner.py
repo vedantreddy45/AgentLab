@@ -16,6 +16,8 @@ def replay(raw: bytes, *, policy: str, remove=()):
     case = read_recording(raw)
     source = SCENARIOS[case["case_id"]]
     removed = set(remove)
+    if removed and source.split in ("edge", "limit"):
+        raise ValueError("balance boundary setups are fixed")
     if removed:
         available = set()
         if source.layout != "single":

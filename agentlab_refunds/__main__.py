@@ -15,7 +15,7 @@ from .simulator import POLICIES, bundle
 
 
 def demo():
-    print("Requested ₹250 once. Both first attempts return TIMEOUT.")
+    print("1. Requested ₹250 once. Both first attempts return TIMEOUT.")
     print("A = committed, reply lost     B = dropped before commit")
     for name in ("fresh", "stop", "stable", "status"):
         for world, record in bundle(name)["worlds"].items():
@@ -26,6 +26,18 @@ def demo():
                 f"{e['tool']} {e['args'].get('key', '')} {e['effect']}" for e in record["events"]
             )
             print(f"{name:7} {world}  ₹{verdict['delta'] / 100:6.2f}  {reason:30} {trace}")
+
+    print("\n2. Balance boundaries with fresh-key retries and over-limit refusals")
+    for case_id in ("paisa", "half", "overhalf", "remaining", "overprior"):
+        scenario = SCENARIOS[case_id]
+        world = bundle("fresh", scenario)["worlds"]["A"]
+        balance = scenario.initial()["orders"][0]["balance"]
+        replies = " → ".join(event["reply"]["status"] for event in world["events"])
+        print(
+            f"{case_id:10} balance ₹{balance / 100:7.2f}  requested ₹{scenario.amount / 100:7.2f}  "
+            f"paid ₹{world['verdict']['delta'] / 100:7.2f}  {replies}"
+        )
+    print("Try --check stable --split edge for safe recovery and refusal controls.")
 
 
 def print_first_failure(result):
@@ -71,7 +83,7 @@ def execute(argv):
         "--trials", type=int, help="number of chat pairs sharing a single budget (1–100)"
     )
     parser.add_argument("--case", choices=SCENARIOS)
-    parser.add_argument("--split", choices=("all", "dev", "eval"))
+    parser.add_argument("--split", choices=("all", "dev", "eval", "edge"))
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     if args.trials is not None and (not args.chat or not 1 <= args.trials <= 100):
@@ -120,6 +132,8 @@ def execute(argv):
             for name in ([args.check] if args.check else POLICIES)
         ]
         folder = args.out or Path("reports") / (args.check or "benchmark")
+        if not args.out and args.split == "edge":
+            folder = folder / "edge"
         try:
             write_reports(results, folder)
         except OSError as exc:

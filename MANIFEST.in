@@ -1,5 +1,5 @@
 include requirements-dev.txt Dockerfile .dockerignore
-recursive-include fixtures *.json
+recursive-include fixtures *.json *.jsonl
 recursive-include tests *.py *.sh
 include CONTRIBUTING.md CHANGELOG.md SECURITY.md
 recursive-include docs *.md

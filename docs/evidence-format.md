@@ -21,6 +21,10 @@ idempotency keys. A checksum detects changes but does not authenticate a writer.
 
 ## Compatibility policy
 
+The edge split adds catalog entries and allowed amounts without changing any
+existing fixture. Older readers require an update to accept the new IDs.
+The local model export uses the existing chat-1 recording format.
+
 Keep v1 fixtures and their expected hashes under version control. A change to
 required fields, canonicalization or existing revision semantics requires a new
 version and migration notes. New optional experiments must not silently alter

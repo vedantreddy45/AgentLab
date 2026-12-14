@@ -9,3 +9,6 @@ dist/
 build/
 reports/
 .ruff_cache/
+
+*.gguf
+*.sock

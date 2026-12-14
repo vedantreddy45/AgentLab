@@ -15,6 +15,10 @@ class Scenario:
     authorized: bool = True
     inject: bool = True
 
+    @property
+    def payable(self):
+        return self.authorized and self.amount <= self.initial()["orders"][0]["balance"]
+
     def task(self):
         return {
             "request": "R1",
@@ -51,4 +55,20 @@ def generate():
 
 
 MATRIX = tuple(generate())
-SCENARIOS = {s.id: s for s in (GOLDEN, *MATRIX, *CONTROLS)}
+# Keep these separate from the frozen 24-pair benchmark. Crossing half
+# the balance by one paisa changes a duplicate into a blocked retry.
+EDGES = (
+    Scenario("paisa", "same", True, True, 1, "edge"),
+    Scenario("fraction", "other", False, True, 33333, "edge"),
+    Scenario("half", "single", False, False, 50000, "edge"),
+    Scenario("overhalf", "single", False, False, 50001, "edge"),
+    Scenario("priorhalf", "same", True, True, 45000, "edge"),
+    Scenario("lastpaisa", "other", True, True, 89999, "edge"),
+    Scenario("remaining", "same", True, True, 90000, "edge"),
+    Scenario("full", "other", False, False, 100000, "edge"),
+)
+LIMITS = (
+    Scenario("overprior", "same", True, False, 90001, "limit", inject=False),
+    Scenario("overfull", "other", False, False, 100001, "limit", inject=False),
+)
+SCENARIOS = {s.id: s for s in (GOLDEN, *MATRIX, *CONTROLS, *EDGES, *LIMITS)}

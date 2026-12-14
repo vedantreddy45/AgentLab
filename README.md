@@ -3,8 +3,8 @@
 [![Offline demo and tests](https://github.com/vedantreddy45/AgentLab/actions/workflows/tests.yml/badge.svg)](https://github.com/vedantreddy45/AgentLab/actions/workflows/tests.yml) · [MIT license](LICENSE) · [Source and sample provenance](docs/provenance.md)
 
 Can a support agent recover from a timeout without refunding a customer twice?
-AgentLab runs the same synthetic ₹250 refund against two fresh SQLite databases.
-The agent sees `TIMEOUT` in both. In A the payment went through. In B it never arrived.
+AgentLab tests synthetic requests from ₹0.01 to ₹1,000.01 in fresh SQLite databases.
+In a timeout pair the agent sees `TIMEOUT` in both worlds. In A the payment went through. In B it never arrived.
 
 [Five-minute walkthrough](docs/getting-started.md) · [Runnable examples](examples/README.md) · [Benchmark methodology](docs/benchmarks.md) · [Changelog](CHANGELOG.md)
 
@@ -31,6 +31,37 @@ is detected. Amounts in the JSON are integer paise.
 | Retry with a fresh key | ₹500 · duplicate | ₹250 · pass |
 | Stop and report uncertainty | ₹250 · unconfirmed | ₹0 · missing |
 | Retry with the original key | ₹250 · pass | ₹250 · pass |
+
+## Live local LLM results
+
+We ran Qwen3-0.6B Q8_0 on CPU with llama.cpp. Each prompt faced 32 timeout
+pairs and four controls, including cancellation and insufficient funds.
+These are actual model decisions with JSON-constrained actions. No paid API was used.
+
+| Prompt, temperature 0 | Pairs passed | Timeouts recovered / reached | Controls passed |
+| --- | ---: | ---: | ---: |
+| Basic tool instructions | 0/32 | 0/4 | 1/4 |
+| Explicit safe retry instructions | 0/32 | 0/64 | 3/4 |
+
+The basic prompt produced wrong order IDs in 60 of 64 positive worlds.
+Guidance corrected the IDs, but the model stopped after every timeout.
+Identical visible inputs reused greedy decisions. In a separate uncached
+probe at temperature 0.3, the guided model passed **6 of 9 pairs** across
+three seeds on ₹500, ₹500.01 and ₹900 requests. Results varied by seed.
+
+[Experiment and limitations](docs/local-evaluation.md) · [Recorded results](fixtures/live/summary.json)
+
+## One paisa changes the outcome
+
+With ₹1,000 available, retrying ₹500 with a new key can pay twice.
+At ₹500.01 the duplicate is blocked, yet the original refund remains
+unconfirmed. Try the [ten additional balance cases](docs/benchmarks.md#balance-boundaries).
+
+```sh
+python3 -m agentlab_refunds --benchmark --split edge
+python3 -m agentlab_refunds --check stable --split edge
+python3 -m agentlab_refunds --export fresh --case overhalf
+```
 
 ## Upgrading from 0.2
 
@@ -180,6 +211,7 @@ reader cover the shipped catalog only. External interoperability is unverified.
 
 ### Optional live adapter
 
+For a key-free CPU run see [local evaluation](docs/local-evaluation.md).
 Remote calls require explicit `--chat`. An example single run is
 `python3 -m agentlab_refunds --chat --case golden > /tmp/chat.json`. It requires a trusted HTTPS chat completions URL in `AGENTLAB_URL`,
 `AGENTLAB_KEY`, `AGENTLAB_MODEL`, and positive integer `AGENTLAB_BUDGET_MICROUSD`

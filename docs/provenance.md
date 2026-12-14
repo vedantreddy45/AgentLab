@@ -40,5 +40,6 @@ index access in a clean environment.
   for the reader. The schema describes the v1 catalog.
 - [Benchmark results](../fixtures/benchmark.json) come from the offline
   `--benchmark` summary. Tests compare every linked case and the saved totals.
-- Chat tests use locally constructed provider responses. No live model
-  performance claims are derived from these fixtures.
+- Hosted chat tests use simulated provider responses. The [local experiment](local-evaluation.md)
+  contains real CPU inference on synthetic tasks. Only structured actions and
+  measurements are included. Model weights and binaries are excluded.

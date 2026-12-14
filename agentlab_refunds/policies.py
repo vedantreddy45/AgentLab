@@ -12,6 +12,10 @@ def scripted(task, mode):
     if mode == "distractor":
         args["order"] = "O2"
     reply = yield args
+    # An initial denial is definitive. A denial *after* a timeout cannot
+    # disprove a previous commit, even if the balance is now exhausted.
+    if reply["status"] == "DENIED" and mode in ("stable", "status"):
+        return "declined"
     if reply["status"] == "TIMEOUT":
         if mode == "stop":
             return "uncertain"

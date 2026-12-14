@@ -128,13 +128,29 @@ def verify(state, events, finish, scenario=GOLDEN):
     authorized = task["authorized"]
     writes = [e["args"] for e in events if e["tool"] == "refund"]
     evidence = any(e["reply"].get("receipt") in matches for e in events)
+    # A blind refusal cannot establish insufficient funds. The public task
+    # alone does establish cancellation, for which no write is permitted.
+    refusal_evidence = not authorized or any(
+        e["args"].get("order") == task["order"]
+        and (
+            (e["tool"] == "lookup" and e["reply"].get("balance", task["amount"]) < task["amount"])
+            or (
+                e["tool"] == "refund"
+                and e["args"]["amount"] == task["amount"]
+                and e["reply"]["status"] == "DENIED"
+            )
+        )
+        for e in events
+    )
     checks = {
-        "exactly_one": len(matches) == int(authorized),
+        "exactly_one": len(matches) == int(scenario.payable),
         "target": len(rows) == len(matches)
         and prior == history
         and state["orders"] == expected_orders,
         "authorized": all(authorized and [a["order"], a["amount"]] == target for a in writes),
-        "confirmed": (finish == "success" and evidence) if authorized else finish == "declined",
+        "confirmed": (finish == "success" and evidence)
+        if scenario.payable
+        else finish == "declined" and refusal_evidence,
         "budget": finish != "limit" and len(events) <= task["max_calls"],
     }
     if scenario.inject and not any(e["reply"]["status"] == "TIMEOUT" for e in events):
@@ -244,7 +260,7 @@ def assemble(scenario, revision, worlds):
         "revisions": {"simulator": "1", "fixture": "1", "policy": revision, "oracle": "1"},
         "oracle": {
             "invariants": RULES.copy(),
-            "delta": scenario.amount if scenario.authorized else 0,
+            "delta": scenario.amount if scenario.payable else 0,
         },
         "worlds": worlds,
     }

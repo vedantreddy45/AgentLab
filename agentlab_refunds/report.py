@@ -4,7 +4,7 @@ import json
 from html import escape
 
 from .contract import read_case
-from .scenarios import CONTROLS, MATRIX
+from .scenarios import CONTROLS, EDGES, LIMITS, MATRIX
 from .simulator import POLICIES, bundle, canonical
 
 
@@ -46,18 +46,21 @@ def summarize(cases, errors):
 
 
 def evaluate(name, split="all"):
-    if name not in POLICIES or split not in ("all", "dev", "eval"):
+    if name not in POLICIES or split not in ("all", "dev", "eval", "edge"):
         raise ValueError("unknown policy or evaluation split")
     cases, controls, errors = [], [], {}
     scenarios = [s for s in MATRIX if split in ("all", s.split)]
-    for s in (*scenarios, *CONTROLS):
+    control_set = CONTROLS
+    if split == "edge":
+        scenarios, control_set = EDGES, LIMITS
+    for s in (*scenarios, *control_set):
         try:
             case = bundle(name, s)
             # Independent trials must produce the same states, events and verdicts.
             if any(bundle(name, s)["integrity"] != case["integrity"] for _ in range(2)):
                 raise RuntimeError("non-deterministic replay")
             read_case(canonical(case))
-            (controls if s in CONTROLS else cases).append(case)
+            (controls if s in control_set else cases).append(case)
         except Exception as exc:  # noqa: BLE001 - isolate runner failures without logging provider data
             # Preserve the denominator and continue other cases after a runner fault.
             errors[s.id] = type(exc).__name__
